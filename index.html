@@ -1,0 +1,84 @@
+import tkinter as tk
+from tkinter.colorchooser import askcolor
+
+# Create window
+window = tk.Tk()
+window.title("Paint Program")
+window.geometry("800x600")
+
+# Default settings
+current_color = "black"
+brush_size = 5
+
+# Functions
+def choose_color():
+    global current_color
+    color = askcolor()[1]
+    if color:
+        current_color = color
+
+def paint(event):
+    x1 = event.x - brush_size
+    y1 = event.y - brush_size
+    x2 = event.x + brush_size
+    y2 = event.y + brush_size
+
+    canvas.create_oval(
+        x1, y1, x2, y2,
+        fill=current_color,
+        outline=current_color
+    )
+
+def clear_canvas():
+    canvas.delete("all")
+
+def change_brush_size(size):
+    global brush_size
+    brush_size = int(size)
+
+# Top Frame
+top_frame = tk.Frame(window)
+top_frame.pack(fill=tk.X, padx=5, pady=5)
+
+# Color Button
+color_btn = tk.Button(
+    top_frame,
+    text="Select Color",
+    command=choose_color
+)
+color_btn.pack(side=tk.LEFT, padx=5)
+
+# Clear Button
+clear_btn = tk.Button(
+    top_frame,
+    text="Clear Canvas",
+    command=clear_canvas
+)
+clear_btn.pack(side=tk.LEFT, padx=5)
+
+# Brush Size Slider
+brush_slider = tk.Scale(
+    top_frame,
+    from_=1,
+    to=20,
+    orient=tk.HORIZONTAL,
+    label="Brush Size",
+    command=change_brush_size
+)
+brush_slider.set(5)
+brush_slider.pack(side=tk.LEFT, padx=10)
+
+# Canvas
+canvas = tk.Canvas(
+    window,
+    bg="white",
+    width=800,
+    height=550
+)
+canvas.pack(fill=tk.BOTH, expand=True)
+
+# Draw with mouse
+canvas.bind("<B1-Motion>", paint)
+
+# Run application
+window.mainloop()
